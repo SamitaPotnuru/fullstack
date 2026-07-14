@@ -1,0 +1,227 @@
+{
+  "users": [
+    {
+      "user_id": "86b02c0c-aa99-407c-80f8-1e439cfa5079",
+      "name": "admin",
+      "email": "sa@gnail.com",
+      "password": "500e96e0cc12c038f8813be08371b3a8:62c98813e757a8f07dfaacca1f34f2ba3a38c8beb9b46c6f2cd29e82cdf05ff0",
+      "role": "Medical Representative"
+    },
+    {
+      "user_id": "ce06f53e-a687-4219-98d3-7266d18943c2",
+      "name": "admin1",
+      "email": "admin@gmail.com",
+      "password": "e789ef0fadab52823fda14004f61ffc2:3d0a82fa3ee64b36f7b1510d8d43b4dc3683f809c7aa7288109cd11036a8ebad",
+      "role": "Medical Representative"
+    }
+  ],
+  "hcps": [
+    {
+      "hcp_id": "hcp_1",
+      "name": "Dr. Sarah Jenkins",
+      "specialization": "Cardiology",
+      "hospital": "City General Hospital",
+      "city": "New York",
+      "phone": "+1-555-0199",
+      "email": "sarah.jenkins@hospital.org"
+    },
+    {
+      "hcp_id": "hcp_2",
+      "name": "Dr. Robert Chen",
+      "specialization": "Oncology",
+      "hospital": "Metro Cancer Center",
+      "city": "Chicago",
+      "phone": "+1-555-0144",
+      "email": "r.chen@metrocancer.com"
+    },
+    {
+      "hcp_id": "hcp_3",
+      "name": "Dr. Emily Taylor",
+      "specialization": "Pediatrics",
+      "hospital": "Childrens Clinic",
+      "city": "Boston",
+      "phone": "+1-555-0122",
+      "email": "e.taylor@pediatrics.org"
+    },
+    {
+      "hcp_id": "hcp_4",
+      "name": "Dr. Marcus Vance",
+      "specialization": "Neurology",
+      "hospital": "Stanford Medical Center",
+      "city": "San Francisco",
+      "phone": "+1-555-0199",
+      "email": "m.vance@stanfordhealth.org"
+    },
+    {
+      "hcp_id": "hcp_5",
+      "name": "Dr. Fiona Gallagher",
+      "specialization": "Dermatology",
+      "hospital": "Mayo Clinic",
+      "city": "Rochester",
+      "phone": "+1-555-0188",
+      "email": "f.gallagher@mayo.edu"
+    },
+    {
+      "hcp_id": "hcp_6",
+      "name": "Dr. Rajesh Koothrappali",
+      "specialization": "Endocrinology",
+      "hospital": "UCLA Medical Center",
+      "city": "Los Angeles",
+      "phone": "+1-555-0177",
+      "email": "r.koothrappali@ucla.edu"
+    },
+    {
+      "hcp_id": "hcp_7",
+      "name": "Dr. Diana Prince",
+      "specialization": "Psychiatry",
+      "hospital": "Johns Hopkins Hospital",
+      "city": "Baltimore",
+      "phone": "+1-555-0166",
+      "email": "d.prince@johnshopkins.edu"
+    }
+  ],
+  "interactions": [
+    {
+      "interaction_id": "int_cc94f8de",
+      "hcp_id": "hcp_1",
+      "representative_id": "86b02c0c-aa99-407c-80f8-1e439cfa5079",
+      "interaction_type": "Visit",
+      "date": "2026-07-14",
+      "time": "15:30",
+      "attendees": [],
+      "discussion": "Discussion summary (extracted locally via AI summary tools): The MR met with Dr. HCP. Main discussion items: clinical updates. Sentiment level: Neutral.",
+      "AI_summary": "Discussion summary (extracted locally via AI summary tools): The MR met with Dr. HCP. Main discussion items: clinical updates. Sentiment level: Neutral.",
+      "sentiment": "Neutral",
+      "outcome": "HCP discussion completed.",
+      "follow_up": [
+        {
+          "task": "Schedule follow-up visit",
+          "due_date": "Next week",
+          "status": "pending"
+        },
+        {
+          "task": "Send efficacy pamphlet",
+          "due_date": "Next week",
+          "status": "pending"
+        }
+      ],
+      "created_at": "2026-07-14T10:16:24.409115",
+      "updated_at": "2026-07-14T13:10:09.434969"
+    },
+    {
+      "interaction_id": "int_0aaab704",
+      "hcp_id": "hcp_1",
+      "representative_id": "ce06f53e-a687-4219-98d3-7266d18943c2",
+      "interaction_type": "Visit",
+      "date": "2026-07-14",
+      "time": "15:30",
+      "attendees": [],
+      "discussion": "",
+      "AI_summary": "",
+      "sentiment": "Neutral",
+      "outcome": "Discussed Product X details.",
+      "follow_up": [],
+      "created_at": "2026-07-14T10:31:13.090749",
+      "updated_at": "2026-07-14T10:31:13.090749"
+    },
+    {
+      "interaction_id": "int_ce1dfe43",
+      "hcp_id": "hcp_1",
+      "representative_id": "86b02c0c-aa99-407c-80f8-1e439cfa5079",
+      "interaction_type": "Visit",
+      "date": "2026-07-14",
+      "time": "15:30",
+      "attendees": [],
+      "discussion": "",
+      "AI_summary": "",
+      "sentiment": "Positive",
+      "outcome": "Discussed Product X details.",
+      "follow_up": [],
+      "created_at": "2026-07-14T13:08:14.890424",
+      "updated_at": "2026-07-14T13:08:14.890424"
+    },
+    {
+      "interaction_id": "int_c35953db",
+      "hcp_id": "hcp_1",
+      "representative_id": "86b02c0c-aa99-407c-80f8-1e439cfa5079",
+      "interaction_type": "Visit",
+      "date": "2026-07-14",
+      "time": "15:30",
+      "attendees": [],
+      "discussion": "Discussion summary (extracted locally via AI summary tools): The MR met with Dr. Dr. Sharma. Main discussion items: clinical updates. Sentiment level: Neutral.",
+      "AI_summary": "Discussion summary (extracted locally via AI summary tools): The MR met with Dr. Dr. Sharma. Main discussion items: clinical updates. Sentiment level: Neutral.",
+      "sentiment": "Neutral",
+      "outcome": "Doctor requested trial data comparison.",
+      "follow_up": [
+        {
+          "task": "Schedule follow-up visit",
+          "due_date": "Next week",
+          "status": "pending"
+        },
+        {
+          "task": "Send Product PDF details",
+          "due_date": "Next week",
+          "status": "pending"
+        }
+      ],
+      "created_at": "2026-07-14T13:08:45.109058",
+      "updated_at": "2026-07-14T15:28:37.499451"
+    },
+    {
+      "interaction_id": "int_f113abed",
+      "hcp_id": "hcp_1",
+      "representative_id": "86b02c0c-aa99-407c-80f8-1e439cfa5079",
+      "interaction_type": "Visit",
+      "date": "2026-08-07",
+      "time": "15:30",
+      "attendees": [],
+      "discussion": "Medical guidelines and clinical discussion notes inquiry",
+      "AI_summary": "Medical guidelines and clinical discussion notes inquiry",
+      "sentiment": "Neutral",
+      "outcome": "Information request",
+      "follow_up": [
+        {
+          "task": "Provide medical guidelines and clinical discussion notes",
+          "due_date": "2026-08-14",
+          "status": "pending"
+        }
+      ],
+      "created_at": "2026-07-14T14:54:43.859061",
+      "updated_at": "2026-07-14T14:54:43.859061"
+    }
+  ],
+  "materials": [
+    {
+      "material_id": "mat_599cf779",
+      "interaction_id": "int_f113abed",
+      "material_name": "brochure",
+      "material_type": "PDF/Doc"
+    },
+    {
+      "material_id": "mat_2f656214",
+      "interaction_id": "int_c35953db",
+      "material_name": "Brochure",
+      "material_type": "PDF/Doc"
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "sam_9d046727",
+      "interaction_id": "int_f113abed",
+      "product_name": "CardioX",
+      "quantity": 5
+    },
+    {
+      "sample_id": "sam_ad080c6c",
+      "interaction_id": "int_f113abed",
+      "product_name": "CardioX",
+      "quantity": 5
+    },
+    {
+      "sample_id": "sam_bc6eda0b",
+      "interaction_id": "int_c35953db",
+      "product_name": "Product X",
+      "quantity": 5
+    }
+  ]
+}
