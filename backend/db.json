@@ -175,52 +175,52 @@
       "date": "2026-08-07",
       "time": "15:30",
       "attendees": [],
-      "discussion": "Medical guidelines and clinical discussion notes inquiry",
-      "AI_summary": "Medical guidelines and clinical discussion notes inquiry",
+      "discussion": "No meeting occurred; task to retrieve previous interactions history for Dr. Sarah Jenkins",
+      "AI_summary": "No meeting occurred; task to retrieve previous interactions history for Dr. Sarah Jenkins",
       "sentiment": "Neutral",
       "outcome": "Information request",
       "follow_up": [
         {
-          "task": "Provide medical guidelines and clinical discussion notes",
+          "task": "Retrieve previous interactions history for Dr. Sarah Jenkins",
           "due_date": "2026-08-14",
           "status": "pending"
         }
       ],
       "created_at": "2026-07-14T14:54:43.859061",
-      "updated_at": "2026-07-14T14:54:43.859061"
+      "updated_at": "2026-07-18T13:29:21.024500"
     }
   ],
   "materials": [
-    {
-      "material_id": "mat_599cf779",
-      "interaction_id": "int_f113abed",
-      "material_name": "brochure",
-      "material_type": "PDF/Doc"
-    },
     {
       "material_id": "mat_2f656214",
       "interaction_id": "int_c35953db",
       "material_name": "Brochure",
       "material_type": "PDF/Doc"
+    },
+    {
+      "material_id": "mat_70f2ace3",
+      "interaction_id": "int_f113abed",
+      "material_name": "brochure",
+      "material_type": "PDF/Doc"
     }
   ],
   "samples": [
     {
-      "sample_id": "sam_9d046727",
-      "interaction_id": "int_f113abed",
-      "product_name": "CardioX",
-      "quantity": 5
-    },
-    {
-      "sample_id": "sam_ad080c6c",
-      "interaction_id": "int_f113abed",
-      "product_name": "CardioX",
-      "quantity": 5
-    },
-    {
       "sample_id": "sam_bc6eda0b",
       "interaction_id": "int_c35953db",
       "product_name": "Product X",
+      "quantity": 5
+    },
+    {
+      "sample_id": "sam_72e43ec3",
+      "interaction_id": "int_f113abed",
+      "product_name": "CardioX",
+      "quantity": 5
+    },
+    {
+      "sample_id": "sam_5599fb95",
+      "interaction_id": "int_f113abed",
+      "product_name": "CardioX",
       "quantity": 5
     }
   ]

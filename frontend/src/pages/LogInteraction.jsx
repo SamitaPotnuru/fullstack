@@ -1,23 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { 
-  updateFormField, populateFormFromAI, clearForm 
+import {
+  updateFormField, populateFormFromAI, clearForm
 } from '../store/interactionSlice';
-import { 
-  setRawText, analyzeStart, analyzeSuccess, analyzeFailure 
+import {
+  setRawText, analyzeStart, analyzeSuccess, analyzeFailure
 } from '../store/chatSlice';
 import { selectHcp, setHcpsStart, setHcpsSuccess } from '../store/hcpSlice';
-import { 
-  Search, Plus, Calendar, Clock, Mic, Send, HelpCircle, FileText, 
-  CheckCircle2, ArrowLeft, MoreHorizontal, User, Users, MapPin, 
-  Sparkles, Check, Paperclip, ChevronRight, X, AlertCircle, 
-  LayoutDashboard, UserRound, MessageSquare, CalendarRange, BarChart3, Settings, 
+import {
+  Search, Plus, Calendar, Clock, Mic, Send, HelpCircle, FileText,
+  CheckCircle2, ArrowLeft, MoreHorizontal, User, Users, MapPin,
+  Sparkles, Check, Paperclip, ChevronRight, X, AlertCircle,
+  LayoutDashboard, UserRound, MessageSquare, CalendarRange, BarChart3, Settings,
   Smile, Meh, Frown, Keyboard, Info, AlertTriangle, Trash2, Award, FileSpreadsheet
 } from 'lucide-react';
 
 export default function LogInteraction({ token, onLogSuccess }) {
   const dispatch = useDispatch();
-  
+
   // Read Redux state
   const { form, editInteraction } = useSelector(state => state.interaction);
   const { rawText, analyzing } = useSelector(state => state.chat);
@@ -33,9 +33,9 @@ export default function LogInteraction({ token, onLogSuccess }) {
 
   // Materials state
   const [availableMaterials] = useState([
-    'Clinical Brochure v2', 
-    'Research Paper - Efficacy Trial', 
-    'Product Leaflet (dosage rules)', 
+    'Clinical Brochure v2',
+    'Research Paper - Efficacy Trial',
+    'Product Leaflet (dosage rules)',
     'Visual Aid PowerPoint',
     'Safety Data Sheet',
     'Patient Guide Book'
@@ -58,10 +58,7 @@ export default function LogInteraction({ token, onLogSuccess }) {
   const [characterCount, setCharacterCount] = useState(0);
 
   // Follow-up plan timeline state
-  const [followUps, setFollowUps] = useState(form.followUp || [
-    { id: 1, task: 'Schedule follow-up visit', priority: 'High', due_date: '2026-08-14', assigned_to: 'John Doe (MR)', reminder: true },
-    { id: 2, task: 'Share Phase III Clinical Study', priority: 'Medium', due_date: '2026-07-25', assigned_to: 'John Doe (MR)', reminder: false }
-  ]);
+  const [followUps, setFollowUps] = useState(form.followUp || []);
   const [newFollowUpText, setNewFollowUpText] = useState('');
   const [newFollowUpPriority, setNewFollowUpPriority] = useState('Medium');
   const [newFollowUpDueDate, setNewFollowUpDueDate] = useState('');
@@ -114,14 +111,14 @@ export default function LogInteraction({ token, onLogSuccess }) {
         'Authorization': `Bearer ${token}`
       }
     })
-    .then(res => res.json())
-    .then(data => {
-      dispatch(setHcpsSuccess(data));
-      if (!editInteraction && data.length > 0) {
-        dispatch(selectHcp(data[0].hcp_id));
-      }
-    })
-    .catch(err => console.error(err));
+      .then(res => res.json())
+      .then(data => {
+        dispatch(setHcpsSuccess(data));
+        if (!editInteraction && data.length > 0) {
+          dispatch(selectHcp(data[0].hcp_id));
+        }
+      })
+      .catch(err => console.error(err));
   }, [token, dispatch, editInteraction]);
 
   // Synchronize discussion text with Redux
@@ -153,14 +150,18 @@ export default function LogInteraction({ token, onLogSuccess }) {
   // Synchronize follow-ups from Redux
   useEffect(() => {
     if (form.followUp && form.followUp.length > 0) {
-      setFollowUps(form.followUp.map((f, idx) => ({
-        id: idx,
+      const mapped = form.followUp.map((f, idx) => ({
+        id: f.id !== undefined ? f.id : idx,
         task: f.task,
         due_date: f.due_date || '2026-08-14',
         priority: f.priority || 'Medium',
         assigned_to: 'John Doe (MR)',
         reminder: true
-      })));
+      }));
+      // Only set state if actually different to avoid unnecessary rerenders
+      if (JSON.stringify(followUps) !== JSON.stringify(mapped)) {
+        setFollowUps(mapped);
+      }
     }
   }, [form.followUp]);
 
@@ -247,7 +248,7 @@ export default function LogInteraction({ token, onLogSuccess }) {
       if (!res.ok) throw new Error('AI analysis failed');
       const chatData = await res.json();
       const data = chatData.insights || chatData;
-      
+
       dispatch(analyzeSuccess(data));
       dispatch(populateFormFromAI(data));
 
@@ -256,7 +257,7 @@ export default function LogInteraction({ token, onLogSuccess }) {
         const found = hcps.find(h => h.name.toLowerCase().includes(data.hcp_name.toLowerCase()));
         if (found) dispatch(selectHcp(found.hcp_id));
       }
-      
+
       // Auto-populate materials, discussion, and sentiment
       if (data.AI_summary) {
         setDiscussionText(data.AI_summary);
@@ -275,14 +276,16 @@ export default function LogInteraction({ token, onLogSuccess }) {
         })));
       }
       if (data.follow_up && data.follow_up.length > 0) {
-        setFollowUps(data.follow_up.map((f, idx) => ({
+        const mapped = data.follow_up.map((f, idx) => ({
           id: Date.now() + idx,
           task: f.task,
           priority: 'High',
           due_date: f.due_date || '2026-08-14',
           assigned_to: 'John Doe (MR)',
           reminder: true
-        })));
+        }));
+        setFollowUps(mapped);
+        dispatch(updateFormField({ field: 'followUp', value: mapped }));
       }
 
       // Update AI Insights
@@ -386,8 +389,11 @@ export default function LogInteraction({ token, onLogSuccess }) {
         assigned_to: 'John Doe (MR)',
         reminder: true
       };
-      setFollowUps([...followUps, newTodo]);
+      const updated = [...followUps, newTodo];
+      setFollowUps(updated);
+      dispatch(updateFormField({ field: 'followUp', value: updated }));
       setNewFollowUpText('');
+      setNewFollowUpDueDate('');
     }
   };
 
@@ -448,10 +454,10 @@ export default function LogInteraction({ token, onLogSuccess }) {
     };
 
     try {
-      const endpoint = editInteraction 
-        ? `http://localhost:8000/api/interactions/${editInteraction.interaction_id}` 
+      const endpoint = editInteraction
+        ? `http://localhost:8000/api/interactions/${editInteraction.interaction_id}`
         : 'http://localhost:8000/api/interactions';
-        
+
       const method = editInteraction ? 'PUT' : 'POST';
 
       const res = await fetch(endpoint, {
@@ -499,11 +505,11 @@ export default function LogInteraction({ token, onLogSuccess }) {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-[1600px] mx-auto pb-12 animate-slide-up">
-      
+
       {/* Top Breadcrumb & Modern Tab Indicator */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-200 pb-4">
         <div className="flex items-center gap-3">
-          <button 
+          <button
             onClick={() => onLogSuccess()}
             className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-all shadow-sm"
           >
@@ -525,13 +531,13 @@ export default function LogInteraction({ token, onLogSuccess }) {
 
         {/* Global Save/Submit */}
         <div className="flex items-center gap-3">
-          <button 
+          <button
             onClick={() => setAutosaveStatus('Draft secured & saved manually (Unsubmitted)')}
             className="px-4 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-sm font-semibold rounded-xl text-gray-700 transition-all"
           >
             Save Draft
           </button>
-          <button 
+          <button
             onClick={() => handleFormSubmit()}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-blue-500/10 hover:scale-[1.02] active:scale-[0.98]"
           >
@@ -561,107 +567,12 @@ export default function LogInteraction({ token, onLogSuccess }) {
         ))}
       </div>
 
-      {/* 3-Column Responsive Grid Layout */}
+      {/* 2-Column Responsive Grid Layout */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        
-        {/* LEFT COLUMN (20% - Col-span-3) - HCP Profile Summary Card */}
-        <aside className="md:col-span-3 space-y-6">
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-5 hover:shadow-md transition-all duration-300">
-            
-            {/* Doctor Details Header */}
-            <div className="text-center pb-4 border-b border-gray-100 flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-md mb-3">
-                {currentHcp.name.split(' ').pop().charAt(0)}
-              </div>
-              <h3 className="font-extrabold text-gray-900 text-base">{currentHcp.name}</h3>
-              <p className="text-xs text-gray-500 font-medium mt-1">{currentHcp.specialization}</p>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100 mt-2">
-                <MapPin className="w-3 h-3" />
-                {currentHcp.hospital}
-              </div>
-            </div>
 
-            {/* Relationship & Prescription metrics */}
-            <div className="space-y-3.5">
-              <div>
-                <div className="flex justify-between items-center text-xs mb-1">
-                  <span className="text-gray-500 font-medium">Relationship Score</span>
-                  <span className="font-bold text-blue-600">{hcpStats.score}%</span>
-                </div>
-                <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden border border-gray-200">
-                  <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: `${hcpStats.score}%` }}></div>
-                </div>
-              </div>
+        {/* MAIN COLUMN (75% - Col-span-9) - CRM Workspace Cards */}
+        <main className="md:col-span-9 space-y-6">
 
-              <div className="flex justify-between items-center text-xs py-2 border-y border-gray-50">
-                <span className="text-gray-500 font-medium">Last Visit</span>
-                <span className="font-bold text-gray-900">{hcpStats.lastVisit}</span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1.5">Top Prescriptions</span>
-                <div className="space-y-1.5">
-                  <div className="flex justify-between items-center text-xs bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-100">
-                    <span className="font-semibold text-gray-700">CardioX (Trial)</span>
-                    <span className="font-extrabold text-blue-600">{hcpStats.prescriptionsCount} Rx</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-100">
-                    <span className="font-semibold text-gray-700">Lipitor Efficacy</span>
-                    <span className="font-extrabold text-gray-500">80 Rx</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Actions List */}
-            <div className="space-y-1.5 pt-2">
-              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Quick Actions</span>
-              {[
-                { 
-                  label: 'View History', 
-                  icon: <FileText className="w-3.5 h-3.5 text-blue-600/80" />,
-                  action: () => triggerAIAnalysis("Retrieve previous interactions history for " + currentHcp.name)
-                },
-                { 
-                  label: 'Schedule Visit', 
-                  icon: <Calendar className="w-3.5 h-3.5 text-blue-600/80" />,
-                  action: () => {
-                    dispatch(updateFormField({ field: 'interactionType', value: 'Visit' }));
-                    triggerAIAnalysis("Recommend follow-up visit schedule for " + currentHcp.name);
-                  }
-                },
-                { 
-                  label: 'Medical Notes', 
-                  icon: <Info className="w-3.5 h-3.5 text-blue-600/80" />,
-                  action: () => triggerAIAnalysis("What are the medical guidelines and clinical discussion notes for " + currentHcp.name + "?")
-                },
-                { 
-                  label: 'Previous Interactions', 
-                  icon: <MessageSquare className="w-3.5 h-3.5 text-blue-600/80" />,
-                  action: () => triggerAIAnalysis("Summarize outcomes of my last meetings with " + currentHcp.name)
-                }
-              ].map((act, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={act.action}
-                  className="w-full flex items-center justify-between text-left px-3 py-2 text-xs font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50/40 rounded-xl transition-all duration-200"
-                >
-                  <span className="flex items-center gap-2">
-                    {act.icon}
-                    {act.label}
-                  </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-gray-400/80" />
-                </button>
-              ))}
-            </div>
-
-          </div>
-        </aside>
-
-        {/* CENTER COLUMN (55% - Col-span-6) - CRM Workspace Cards */}
-        <main className="md:col-span-6 space-y-6">
-          
           {/* Card 1: Interaction Information */}
           <section className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300">
             <div className="flex items-center gap-2 mb-4 border-b border-gray-50 pb-3">
@@ -670,7 +581,7 @@ export default function LogInteraction({ token, onLogSuccess }) {
               </div>
               <h3 className="text-sm font-bold text-gray-900">Interaction Information</h3>
             </div>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-gray-500 mb-1.5">Searchable HCP Profile</label>
@@ -773,20 +684,19 @@ export default function LogInteraction({ token, onLogSuccess }) {
                 <button
                   type="button"
                   onClick={toggleRecording}
-                  className={`p-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    isRecording 
-                      ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/10' 
-                      : 'hover:bg-gray-200 text-gray-600'
-                  }`}
+                  className={`p-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${isRecording
+                    ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/10'
+                    : 'hover:bg-gray-200 text-gray-600'
+                    }`}
                   title="Voice dictation"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Voice</span>
                 </button>
 
-                <button 
-                  type="button" 
-                  onClick={() => alert('Attachments can be loaded via AI Copilot attachment bar.')} 
+                <button
+                  type="button"
+                  onClick={() => alert('Attachments can be loaded via AI Copilot attachment bar.')}
                   className="p-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 hover:bg-gray-200 text-gray-600"
                 >
                   <Paperclip className="w-3.5 h-3.5" />
@@ -865,13 +775,13 @@ export default function LogInteraction({ token, onLogSuccess }) {
 
             <div className="flex flex-wrap gap-2 mb-3">
               {selectedMaterials.map((material, idx) => (
-                <span 
+                <span
                   key={idx}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-all duration-200"
                 >
                   {material}
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => handleRemoveMaterial(material)}
                     className="w-3.5 h-3.5 rounded-full flex items-center justify-center hover:bg-blue-200 text-blue-700 transition-all"
                   >
@@ -1031,11 +941,10 @@ export default function LogInteraction({ token, onLogSuccess }) {
                     key={item.label}
                     type="button"
                     onClick={() => dispatch(updateFormField({ field: 'sentiment', value: item.label }))}
-                    className={`flex flex-col items-center p-3.5 rounded-xl border text-xs font-bold transition-all duration-300 ease-in-out hover:scale-[1.03] active:scale-[0.98] hover:shadow-sm cursor-pointer ${
-                      isSelected 
-                        ? `${item.activeBg} ring-2 ring-blue-500/10 scale-[1.01]`
-                        : `border-gray-200 bg-white text-gray-500 ${item.hoverBg}`
-                    }`}
+                    className={`flex flex-col items-center p-3.5 rounded-xl border text-xs font-bold transition-all duration-300 ease-in-out hover:scale-[1.03] active:scale-[0.98] hover:shadow-sm cursor-pointer ${isSelected
+                      ? `${item.activeBg} ring-2 ring-blue-500/10 scale-[1.01]`
+                      : `border-gray-200 bg-white text-gray-500 ${item.hoverBg}`
+                      }`}
                   >
                     <div className="mb-2">{item.emoji}</div>
                     <span>{item.label}</span>
@@ -1112,17 +1021,20 @@ export default function LogInteraction({ token, onLogSuccess }) {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${
-                        item.priority === 'High' ? 'bg-rose-50 border border-rose-100 text-rose-700' :
+                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${item.priority === 'High' ? 'bg-rose-50 border border-rose-100 text-rose-700' :
                         item.priority === 'Medium' ? 'bg-amber-50 border border-amber-100 text-amber-700' :
-                        'bg-blue-50 border border-blue-100 text-blue-700'
-                      }`}>
+                          'bg-blue-50 border border-blue-100 text-blue-700'
+                        }`}>
                         {item.priority}
                       </span>
                       <span className="text-gray-500 font-bold text-[10px]">{item.due_date}</span>
                       <button
                         type="button"
-                        onClick={() => setFollowUps(followUps.filter(f => f.id !== item.id))}
+                        onClick={() => {
+                          const updated = followUps.filter(f => f.id !== item.id);
+                          setFollowUps(updated);
+                          dispatch(updateFormField({ field: 'followUp', value: updated }));
+                        }}
                         className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition-all"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1142,39 +1054,40 @@ export default function LogInteraction({ token, onLogSuccess }) {
                   placeholder="Revisit in 2 weeks..."
                   value={newFollowUpText}
                   onChange={e => setNewFollowUpText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
+                  className="w-full px-3 h-[38px] rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
                 />
               </div>
-              <div className="sm:col-span-3">
+              <div className="sm:col-span-2">
                 <label className="block text-[10px] font-bold text-gray-500 mb-1">Priority</label>
                 <select
                   value={newFollowUpPriority}
                   onChange={e => setNewFollowUpPriority(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
+                  className="w-full px-3 h-[38px] rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
                 >
                   <option value="High">High</option>
                   <option value="Medium">Medium</option>
                   <option value="Low">Low</option>
                 </select>
               </div>
-              <div className="sm:col-span-4 flex gap-2">
-                <div className="flex-1">
-                  <label className="block text-[10px] font-bold text-gray-500 mb-1">Due Date</label>
-                  <input
-                    type="date"
-                    value={newFollowUpDueDate}
-                    onChange={e => setNewFollowUpDueDate(e.target.value)}
-                    className="w-full px-2 py-2 rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
-                  />
-                </div>
+              <div className="sm:col-span-3">
+                <label className="block text-[10px] font-bold text-gray-500 mb-1">Due Date</label>
+                <input
+                  type="date"
+                  value={newFollowUpDueDate}
+                  onChange={e => setNewFollowUpDueDate(e.target.value)}
+                  className="w-full px-2 h-[38px] rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none bg-white"
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <button
                   type="button"
                   onClick={handleAddFollowUp}
-                  className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl text-xs font-bold border border-blue-100 active:scale-95"
+                  className="w-full h-[38px] bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl text-xs font-bold border border-blue-100 active:scale-95 transition-all flex items-center justify-center"
                 >
                   Add
                 </button>
               </div>
+
             </div>
           </section>
 
@@ -1203,10 +1116,10 @@ export default function LogInteraction({ token, onLogSuccess }) {
 
         {/* RIGHT COLUMN (25% - Col-span-3) - CRM AI Copilot */}
         <aside className="md:col-span-3 space-y-6">
-          
+
           {/* AI Assistant Chat Card */}
           <div className="bg-white border border-gray-200 rounded-2xl shadow-xl flex flex-col h-[650px] overflow-hidden hover:shadow-2xl transition-all duration-300">
-            
+
             {/* Header */}
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white flex items-center justify-between shadow-inner">
               <div className="flex items-center gap-3">
@@ -1227,32 +1140,29 @@ export default function LogInteraction({ token, onLogSuccess }) {
             {/* Conversation Timeline */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 scroll-smooth">
               {chatMessages.map((msg, idx) => (
-                <div 
-                  key={idx} 
-                  className={`flex gap-2.5 items-start max-w-[85%] ${
-                    msg.sender === 'user' ? 'ml-auto flex-row-reverse' : ''
-                  }`}
+                <div
+                  key={idx}
+                  className={`flex gap-2.5 items-start max-w-[85%] ${msg.sender === 'user' ? 'ml-auto flex-row-reverse' : ''
+                    }`}
                 >
-                  <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-bold shadow-sm ${
-                    msg.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-blue-600'
-                  }`}>
+                  <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-[10px] font-bold shadow-sm ${msg.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-blue-600'
+                    }`}>
                     {msg.sender === 'user' ? 'MR' : 'AI'}
                   </div>
 
-                  <div className={`p-3 rounded-2xl text-xs leading-relaxed shadow-sm border transition-all ${
-                    msg.sender === 'user'
-                      ? 'bg-blue-600 text-white border-blue-500'
-                      : msg.type === 'success'
-                        ? 'bg-emerald-50 text-emerald-950 border-emerald-100'
-                        : msg.type === 'error'
-                          ? 'bg-rose-50 text-rose-950 border-rose-100'
-                          : 'bg-white text-gray-900 border-gray-200 hover:border-gray-300'
-                  }`}>
+                  <div className={`p-3 rounded-2xl text-xs leading-relaxed shadow-sm border transition-all ${msg.sender === 'user'
+                    ? 'bg-blue-600 text-white border-blue-500'
+                    : msg.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-950 border-emerald-100'
+                      : msg.type === 'error'
+                        ? 'bg-rose-50 text-rose-950 border-rose-100'
+                        : 'bg-white text-gray-900 border-gray-200 hover:border-gray-300'
+                    }`}>
                     {msg.text}
                   </div>
                 </div>
               ))}
-              
+
               {generatingSummary && (
                 <div className="flex gap-2.5 items-start max-w-[80%]">
                   <div className="w-7 h-7 rounded-full bg-white border border-gray-200 text-blue-600 flex items-center justify-center text-xs font-bold shadow-sm">
@@ -1275,11 +1185,11 @@ export default function LogInteraction({ token, onLogSuccess }) {
               <span className="block text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-2">Quick AI Actions</span>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  'Summarize Meeting', 
-                  'Generate CRM Notes', 
-                  'Analyze Sentiment', 
-                  'Extract Medicines', 
-                  'Create Follow-up', 
+                  'Summarize Meeting',
+                  'Generate CRM Notes',
+                  'Analyze Sentiment',
+                  'Extract Medicines',
+                  'Create Follow-up',
                   'Fill Form Automatically'
                 ].map((action, idx) => (
                   <button
@@ -1305,12 +1215,11 @@ export default function LogInteraction({ token, onLogSuccess }) {
                   disabled={generatingSummary}
                   className="w-full pl-3 pr-10 py-2.5 rounded-xl border border-gray-200 text-xs text-gray-950 focus:border-blue-500 outline-none placeholder-gray-400"
                 />
-                <button 
+                <button
                   type="button"
                   onClick={toggleRecording}
-                  className={`absolute right-2 top-2 p-1.5 rounded-lg transition-all ${
-                    isRecording ? 'text-rose-500 animate-pulse' : 'text-gray-400 hover:text-gray-900'
-                  }`}
+                  className={`absolute right-2 top-2 p-1.5 rounded-lg transition-all ${isRecording ? 'text-rose-500 animate-pulse' : 'text-gray-400 hover:text-gray-900'
+                    }`}
                 >
                   <Mic className="w-4 h-4" />
                 </button>
@@ -1331,7 +1240,7 @@ export default function LogInteraction({ token, onLogSuccess }) {
               <Sparkles className="w-4 h-4 text-blue-600 animate-float" />
               AI Insights
             </h4>
-            
+
             <div className="space-y-3.5 text-xs text-gray-700 leading-relaxed border-t border-gray-50 pt-3">
               <div>
                 <span className="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Interaction Summary</span>
@@ -1341,11 +1250,10 @@ export default function LogInteraction({ token, onLogSuccess }) {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <span className="block text-[10px] text-gray-400 font-bold uppercase tracking-wider">Sentiment Status</span>
-                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold mt-1 ${
-                    aiInsights.sentiment === 'Positive' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold mt-1 ${aiInsights.sentiment === 'Positive' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                     aiInsights.sentiment === 'Negative' ? 'bg-rose-50 text-rose-700 border border-rose-100' :
-                    'bg-gray-50 text-gray-700 border'
-                  }`}>
+                      'bg-gray-50 text-gray-700 border'
+                    }`}>
                     {aiInsights.sentiment}
                   </span>
                 </div>
@@ -1391,15 +1299,15 @@ export default function LogInteraction({ token, onLogSuccess }) {
       {/* Bottom Summary / Completeness Progress Card */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          
+
           <div className="flex-1 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-900 uppercase tracking-wider">CRM Completeness Score</span>
               <span className="text-sm font-extrabold text-blue-600">{completenessScore}%</span>
             </div>
             <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden border border-gray-200">
-              <div 
-                className="bg-gradient-to-r from-blue-500 to-emerald-500 h-3 rounded-full transition-all duration-700 ease-out" 
+              <div
+                className="bg-gradient-to-r from-blue-500 to-emerald-500 h-3 rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${completenessScore}%` }}
               ></div>
             </div>

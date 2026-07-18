@@ -47,16 +47,16 @@ const interactionSlice = createSlice({
       if (data.attendees) state.form.attendees = data.attendees;
       if (data.AI_summary) state.form.topics = data.AI_summary;
       if (data.sentiment) state.form.sentiment = data.sentiment;
-      
+
       if (data.materials_shared) state.form.materials = data.materials_shared;
-      
+
       if (data.samples_distributed) {
         state.form.samples = data.samples_distributed.map(s => ({
           product_name: s.product_name,
           quantity: s.quantity
         }));
       }
-      
+
       if (data.outcome) state.form.outcome = data.outcome;
       if (data.follow_up) state.form.followUp = data.follow_up;
       if (data.ai_suggestions) state.form.aiSuggestions = data.ai_suggestions;
